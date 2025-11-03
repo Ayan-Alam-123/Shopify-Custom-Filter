@@ -1,0 +1,64 @@
+Shopify Collection page Customs Filter Tags
+
+
+{% assign filter_groups = "" | split: "," %}
+{% assign all_tags = collection.all_tags %}
+
+<div class="custom-tag-filters">
+  <h4>{{ section.settings.filter_title }}</h4>
+  {% assign tag_list = section.settings.filter_tags | split: ',' %}
+  {% for tag in tag_list %}
+    {% assign trimmed_tag = tag | strip %}
+    <label>
+      <input type="checkbox" class="tag-filter" value="{{ trimmed_tag }}"
+        {% if current_tags contains trimmed_tag %}checked{% endif %}>
+      {{ trimmed_tag }}
+    </label>
+  {% endfor %}
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const checkboxes = document.querySelectorAll(".tag-filter");
+
+    checkboxes.forEach((checkbox) => {
+      checkbox.addEventListener("change", function () {
+        const selectedTags = Array.from(checkboxes)
+          .filter((cb) => cb.checked)
+          .map((cb) => cb.value);
+
+        let baseUrl = window.location.href.split('?')[0].split('/').slice(0, 5).join('/');
+        if (selectedTags.length > 0) {
+          window.location.href = `${baseUrl}/${selectedTags.join('+')}`;
+        } else {
+          window.location.href = baseUrl;
+        }
+      });
+    });
+  });
+</script>
+
+
+
+{% schema %}
+{
+  "name": "Tag Filter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "filter_title",
+      "label": "Filter Title",
+      "default": "Filter by Tags"
+    },
+    {
+      "type": "textarea",
+      "id": "filter_tags",
+      "label": "Enter tag options (comma-separated)",
+      "default": "red,blue,green"
+    }
+  ]
+}
+{% endschema %}
+
+
+
